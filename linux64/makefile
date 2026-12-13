@@ -1,4 +1,4 @@
-all: hello hellofromc testhex fatplay h1 conv matslib.o
+all: hello hellofromc testhex fatplay h1 conv matslib.o args logictests
 
 h1 : h1.o
 	ld h1.o -o h1
@@ -23,7 +23,7 @@ fatplay.o: fatplay.asm makefile
 	nasm -felf64 fatplay.asm
 
 hellofromc: hellofromc.o helloint.o
-	gcc hellofromc.o helloint.o -o hellofromc
+	gcc hellofromc.o helloint.o -o hellofromc -z noexecstack
 
 hellofromc.o : hellofromc.c
 	gcc -c hellofromc.c
@@ -46,5 +46,17 @@ testhex.o: testhex.c makefile
 hexdisp.o: hexdisp.asm makefile
 	nasm -f elf64 -l hexdisp.lst hexdisp.asm
 
+args: args.o makefile matslib.o
+	ld args.o matslib.o -o args
+
+args.o: args.asm makefile
+	nasm -f elf64 -l args.lst args.asm
+
+logictests: logictests.o makefile
+	ld logictests.o -o logictests
+
+logictests.o: logictests.asm
+	nasm -f elf64 -l logictests.lst logictests.asm
+
 clean:
-	rm hello hello.o hello.lst hellofromc.o helloint.o helloint.lst
+	rm hello hello.o hello.lst hellofromc.o helloint.o helloint.lst logictests.lst
